@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Quieres salir conmigo?</title>
+<style>
+  :root {
+    --bg-1: #2b1055;
+    --bg-2: #7597de;
+    --pink: #ff5da2;
+    --pink-dark: #e8397f;
+    --white: #ffffff;
+    --text: #fff8fb;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: url('img/labubu.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card {
+    text-align: center;
+    color: var(--text);
+    z-index: 2;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    margin-bottom: 2.5rem;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+
+  .buttons {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    position: relative;
+    height: 70px;
+  }
+
+  button {
+    padding: 0.9rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  #si {
+    background: var(--white);
+    color: var(--pink-dark);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+
+  #si:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  #no {
+    background: var(--pink);
+    color: var(--white);
+    position: fixed;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    transition: top 0.18s ease, left 0.18s ease, transform 0.18s ease;
+  }
+
+  #mensaje {
+    margin-top: 2rem;
+    font-size: 1.3rem;
+    min-height: 2rem;
+    color: #000000;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  .corazon {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: caer linear forwards;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  @keyframes caer {
+    from { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    to   { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>¿Quieres salir conmigo? 💌</h1>
+    <div class="buttons">
+      <button id="si">Sí 💖</button>
+      <button id="no">No</button>
+    </div>
+    <p id="mensaje"></p>
+  </div>
+
+<script>
+  const btnNo = document.getElementById('no');
+  const btnSi = document.getElementById('si');
+  const mensaje = document.getElementById('mensaje');
+
+  const frasesEscape = [
+    "¡Casi! 😏",
+    "Ups, se me resbaló...",
+    "Inténtalo de nuevo 😄",
+    "No tan rápido 😜",
+    "El 'No' no quiere que lo toques",
+    "¡Fallaste! Prueba con el otro botón 💕"
+  ];
+
+  function posicionInicial() {
+    const rect = btnSi.getBoundingClientRect();
+    btnNo.style.top = rect.top + 'px';
+    btnNo.style.left = (rect.right + 24) + 'px';
+  }
+
+  function moverBotonNo() {
+    const margen = 20;
+    const ancho = btnNo.offsetWidth;
+    const alto = btnNo.offsetHeight;
+
+    const maxX = window.innerWidth - ancho - margen;
+    const maxY = window.innerHeight - alto - margen;
+
+    const nuevoX = Math.random() * (maxX - margen) + margen;
+    const nuevoY = Math.random() * (maxY - margen) + margen;
+
+    btnNo.style.left = nuevoX + 'px';
+    btnNo.style.top = nuevoY + 'px';
+
+    mensaje.textContent = frasesEscape[Math.floor(Math.random() * frasesEscape.length)];
+
+    const escalaActual = parseFloat(btnSi.dataset.escala || 1);
+    const nuevaEscala = Math.min(escalaActual + 0.05, 1.6);
+    btnSi.dataset.escala = nuevaEscala;
+    btnSi.style.transform = `scale(${nuevaEscala})`;
+  }
+
+  btnNo.addEventListener('mouseenter', moverBotonNo);
+  btnNo.addEventListener('click', (e) => {
+    e.preventDefault();
+    moverBotonNo();
+  });
+  btnNo.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    moverBotonNo();
+  });
+
+  function crearCorazones() {
+    const emojis = ['💖', '💕', '💗', '💘', '✨'];
+    for (let i = 0; i < 40; i++) {
+      const corazon = document.createElement('div');
+      corazon.className = 'corazon';
+      corazon.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      corazon.style.left = Math.random() * 100 + 'vw';
+      corazon.style.animationDuration = (3 + Math.random() * 4) + 's';
+      corazon.style.animationDelay = (Math.random() * 2) + 's';
+      corazon.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
+      document.body.appendChild(corazon);
+    }
+  }
+
+  btnSi.addEventListener('click', () => {
+    mensaje.textContent = '¡Sabía que dirías que sí! 🥰🎉';
+    btnNo.style.display = 'none';
+    crearCorazones();
+  });
+
+  window.addEventListener('load', posicionInicial);
+  window.addEventListener('resize', posicionInicial);
+</script>
+
+</body>
+</html>
